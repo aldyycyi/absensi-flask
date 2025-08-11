@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Kelola Karyawan</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { color: #002D74; margin-bottom: 2rem; text-align: center; }
+        
+        .form-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        button {
+            padding: 12px 24px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-right: 10px;
+        }
+        
+        button:hover { background: #0069d9; }
+        .btn-danger { background: #dc3545; }
+        .btn-danger:hover { background: #c82333; }
+        .btn-success { background: #28a745; }
+        .btn-success:hover { background: #218838; }
+        
+        .table-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin: 1rem 0;
+            display: none;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .actions button {
+            padding: 6px 12px;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏨 Admin - Kelola Karyawan PHM Hotel</h1>
+        
+        <!-- Form Tambah/Edit Karyawan -->
+        <div class="form-section">
+            <h2 id="formTitle">➕ Tambah Karyawan Baru</h2>
+            
+            <div id="message" class="message"></div>
+            
+            <form id="employeeForm">
+                <input type="hidden" id="employeeId">
+                
+                <div class="form-grid">
+                    <input type="text" id="nama" placeholder="Nama Lengkap" required>
+                    <input type="text" id="departemen" placeholder="Departemen" required>
+                    <input type="email" id="email" placeholder="Email" required>
+                    <input type="text" id="pin" placeholder="PIN (4 digit)" pattern="[0-9]{4}" maxlength="4" required>
+                </div>
+                
+                <button type="submit" id="submitBtn">💾 Simpan</button>
+                <button type="button" id="cancelBtn" style="display:none;">❌ Batal</button>
+            </form>
+        </div>
+        
+        <!-- Daftar Karyawan -->
+        <div class="table-section">
+            <h2>👥 Daftar Karyawan</h2>
+            
+            <table id="employeeTable">
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Departemen</th>
+                        <th>Email</th>
+                        <th>PIN</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeList">
+                    <tr>
+                        <td colspan="5" style="text-align:center;">Memuat data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        class AdminSystem {
+            constructor() {
+                this.apiUrl = 'api.php';
+                this.currentEditId = null;
+                this.init();
+            }
+
+            init() {
+                this.loadEmployees();
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                document.getElementById('employeeForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveEmployee();
+                });
+
+                document.getElementById('cancelBtn').addEventListener('click', () => {
+                    this.resetForm();
+                });
+            }
+
+            async loadEmployees() {
+                try {
+                    const response = await fetch(`${this.apiUrl}?action=all`);
+                    const result = await response.json();
+
+                    if (result.status === 'success') {
+                        this.renderEmployeeTable(result.data);
+                    } else {
+                        this.showMessage('Error memuat data: ' + result.message, 'error');
+                    }
+                } catch (error) {
+                    this.showMessage('Error koneksi: ' + error.message, 'error');
+                }
+            }
+
+            renderEmployeeTable(employees) {
+                const tbody = document.getElementById('employeeList');
+                
+                if (employees.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada data karyawan</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = employees.map(emp => `
+                    <tr>
+                        <td>${emp.name}</td>
+                        <td>${emp.departemen}</td>
+                        <td>${emp.email}</td>
+                        <td>${emp.pin}</td>
+                        <td class="actions">
+                            <button onclick="admin.editEmployee('${emp.id}')" class="btn-success">✏️ Edit</button>
+                            <button onclick="admin.deleteEmployee('${emp.id}')" class="btn-danger">🗑️ Hapus</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            async saveEmployee() {
+                const formData = {
+                    nama: document.getElementById('nama').value,
+                    departemen: document.getElementById('departemen').value,
+                    email: document.getElementById('email').value,
+                    pin: document.getElementById('pin').value
+                };
+
+                // Validasi PIN
+                if (!/^\d{4}$/.test(formData.pin)) {
+                    this.showMessage('PIN harus 4 digit angka', 'error');
+                    return;
+                }
+
+                try {
+                    let url, method, body;
+
+                    if (this.currentEditId) {
+                        // Update
+                        url = `${this.apiUrl}`;
+                        method = 'PUT';
+                        body = JSON.stringify({ ...formData, id: this.currentEditId });
+                    } else {
+                        // Add new
+                        url = `${this.apiUrl}?action=add`;
+                        method = 'POST';
+                        body = JSON.stringify(formData);
+                    }
+
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: body
+                    });
+
+                    const result = await response.json();
+
+                    if (result.status === 'success') {
+                        this.showMessage(result.message, 'success');
+                        this.resetForm();
+                        this.loadEmployees();
+                    } else {
+                        this.showMessage(result.message, 'error');
+                    }
+
+                } catch (error) {
+                    this.showMessage('Error: ' + error.message, 'error');
+                }
+            }
+
+            async editEmployee(id) {
+                // Cari data karyawan
+                const response = await fetch(`${this.apiUrl}?action=all`);
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    const employee = result.data.find(emp => emp.id === id);
+                    if (employee) {
+                        // Isi form dengan data karyawan
+                        document.getElementById('employeeId').value = employee.id;
+                        document.getElementById('nama').value = employee.name;
+                        document.getElementById('departemen').value = employee.departemen;
+                        document.getElementById('email').value = employee.email;
+                        document.getElementById('pin').value = employee.pin;
+
+                        // Update UI
+                        document.getElementById('formTitle').textContent = '✏️ Edit Karyawan';
+                        document.getElementById('submitBtn').textContent = '💾 Update';
+                        document.getElementById('cancelBtn').style.display = 'inline-block';
+
+                        this.currentEditId = id;
+
+                        // Scroll ke form
+                        document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            }
+
+            async deleteEmployee(id) {
+                if (!confirm('Yakin ingin menghapus karyawan ini?')) return;
+
+                try {
+                    const response = await fetch(this.apiUrl, {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: id })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.status === 'success') {
+                        this.showMessage(result.message, 'success');
+                        this.loadEmployees();
+                    } else {
+                        this.showMessage(result.message, 'error');
+                    }
+
+                } catch (error) {
+                    this.showMessage('Error: ' + error.message, 'error');
+                }
+            }
+
+            resetForm() {
+                document.getElementById('employeeForm').reset();
+                document.getElementById('employeeId').value = '';
+                document.getElementById('formTitle').textContent = '➕ Tambah Karyawan Baru';
+                document.getElementById('submitBtn').textContent = '💾 Simpan';
+                document.getElementById('cancelBtn').style.display = 'none';
+                this.currentEditId = null;
+            }
+
+            showMessage(message, type) {
+                const messageEl = document.getElementById('message');
+                messageEl.textContent = message;
+                messageEl.className = `message ${type}`;
+                messageEl.style.display = 'block';
+
+                // Auto hide after 3 seconds
+                setTimeout(() => {
+                    messageEl.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Initialize admin system
+        const admin = new AdminSystem();
+    </script>
+</body>
+</html>

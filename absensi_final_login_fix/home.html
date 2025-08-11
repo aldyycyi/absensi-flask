@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Beranda Karyawan</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #dff7ea;
+    }
+
+    .container {
+      margin: 90px auto;
+      padding: 40px 60px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+      position: relative;
+      max-width: 1000px;
+      width: 90vw;
+    }
+
+    .logout-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background-color: #f44336;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      background-color: #d32f2f;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #1e4d3a;
+    }
+
+    p {
+      text-align: center;
+      font-size: 14px;
+      color: #444;
+      margin: 5px 0;
+    }
+
+    .menu-grid {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 40px 60px;
+      justify-content: center;
+    }
+
+    .menu-item {
+      padding: 20px;
+      background-color: #1e9374;
+      color: white;
+      text-align: center;
+      border-radius: 19px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease, background-color 0.3s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 110px;
+    }
+
+    .menu-item:hover {
+      transform: scale(1.05);
+      background-color: #15775e;
+    }
+
+    .menu-item img {
+      width: 30px;
+      height: 30px;
+      margin-bottom: 10px;
+    }
+    .hr-icon-img {
+      width: 30px;
+      height: 30px;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .menu-item span {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* Tombol bulat pengumuman di pojok kanan bawah */
+    .pengumuman-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.3s ease;
+      font-size: 28px;
+    }
+
+    .pengumuman-btn:hover {
+      background-color: #005dc1;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: red;
+      color: white;
+      font-size: 12px;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        margin: 20px;
+        padding: 30px 20px;
+      }
+
+      .menu-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+      }
+
+      .pengumuman-btn {
+        width: 50px;
+        height: 50px;
+        font-size: 22px;
+        bottom: 20px;
+        right: 20px;
+      }
+
+      .notif-badge {
+        width: 18px;
+        height: 18px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <button class="logout-btn" onclick="window.location.href='index.html'">Logout</button>
+
+    <h2>Selamat Datang, <span id="namaSpan">-</span></h2>
+    <p>Departemen: <span id="departemenSpan">-</span></p>
+    <p>Email: <span id="emailSpan">-</span></p>
+
+    <div class="menu-grid">
+  <div class="menu-item hr-menu-item" onclick="window.location.href='hr.html'">
+    <img src="data/assets/logo/hr-icon.png" alt="HR" class="hr-icon-img" />
+    <span>HR</span>
+  </div>
+  <div class="menu-item" onclick="window.location.href='absensi.html'">
+    <img src="data/assets/logo/karyawan-icon-removebg-preview.png" alt="Absensi" />
+    <span>Absensi</span>
+  </div>
+  <div class="menu-item" onclick="window.location.href='izin.html'">
+    <img src="data/assets/logo/izin-icon.png" alt="Izin Keluar" />
+    <span>Izin Keluar</span>
+  </div>
+  <div class="menu-item" onclick="window.location.href='cuti.html'">
+    <img src="data/assets/logo/cuti-icon-removebg-preview.png" alt="Pengajuan Cuti" />
+    <span>Pengajuan Cuti</span>
+  </div>
+  <div class="menu-item" onclick="window.location.href='rekap.html'">
+    <img src="data/assets/logo/recap-icon.png" alt="Rekap Cuti" />
+    <span>Rekap Cuti</span>
+  </div>
+</div>
+
+  <!-- Tombol bulat pengumuman -->
+  <button class="pengumuman-btn" onclick="bukaPengumuman()">
+    🛎️
+    <div id="notif" class="notif-badge">1</div>
+  </button>
+
+  <script>
+    const nama = localStorage.getItem("namaKaryawan") || "-";
+    const departemen = localStorage.getItem("departemen") || "-";
+    const email = localStorage.getItem("email") || "-";
+
+    document.getElementById("namaSpan").textContent = nama;
+    document.getElementById("departemenSpan").textContent = departemen;
+    document.getElementById("emailSpan").textContent = email;
+
+    // Pop-up notifikasi status pengajuan cuti
+    function showCutiPopup(msg) {
+      const popup = document.createElement('div');
+      popup.style.position = 'fixed';
+      popup.style.top = '0';
+      popup.style.left = '0';
+      popup.style.width = '100vw';
+      popup.style.height = '100vh';
+      popup.style.background = 'rgba(0,0,0,0.35)';
+      popup.style.display = 'flex';
+      popup.style.alignItems = 'center';
+      popup.style.justifyContent = 'center';
+      popup.style.zIndex = '9999';
+      popup.innerHTML = `<div style="background:#fff;padding:28px 22px 18px 22px;border-radius:12px;max-width:350px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,0.18);font-size:16px;">
+        <b>Status Pengajuan Cuti</b><br><br>
+        <span>${msg}</span><br><br>
+        <button id="closeCutiPopup" style="padding:8px 22px;background:#1e9374;color:#fff;border:none;border-radius:6px;font-size:15px;cursor:pointer;">Tutup</button>
+      </div>`;
+      document.body.appendChild(popup);
+      document.getElementById('closeCutiPopup').onclick = function() {
+        popup.remove();
+      };
+    }
+
+    // Cek status pengajuan cuti user
+    if (nama && nama !== '-') {
+      fetch('https://[DOMAIN-ANDA]/api/status_pengajuan_cuti', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nama })
+      })
+      .then(res => res.json())
+      .then(result => {
+        if (result.status === 'success' && Array.isArray(result.data)) {
+          // Cari status Disetujui/Ditolak yang belum dibaca
+          for (const row of result.data) {
+            const status = (row.status || row.Status || '').toLowerCase();
+            if (status === 'disetujui' || status === 'ditolak') {
+              // Gunakan id unik: nama+start_date+end_date
+              const notifKey = `cuti_status_terbaca_${nama}_${row.start_date||row['Start Date']||''}_${row.end_date||row['End Date']||''}`;
+              if (!localStorage.getItem(notifKey)) {
+                showCutiPopup(`Pengajuan cuti Anda untuk tanggal <b>${row.start_date||row['Start Date']||''} s/d ${row.end_date||row['End Date']||''}</b> telah <b>${status === 'disetujui' ? 'DISETUJUI' : 'DITOLAK'}</b>.`);
+                localStorage.setItem(notifKey, 'true');
+                break;
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Tampilkan/hilangkan notifikasi
+    const sudahBaca = localStorage.getItem("pengumuman_terbaca");
+    const notif = document.getElementById("notif");
+    if (sudahBaca === "true") {
+      notif.style.display = "none";
+    }
+
+    function bukaPengumuman() {
+      localStorage.setItem("pengumuman_terbaca", "true");
+      window.location.href = 'pengumuman.html';
+    }
+
+    // Daftar gambar HR
+    const hrImages = [
+      { label: 'Service Culture', src: 'data/assets/logo/ServiceCulture.jpeg' },
+      { label: '5S', src: 'data/assets/logo/5S.jpeg' },
+      { label: 'Our Values', src: 'data/assets/logo/OurValues.jpeg' },
+      {
+        label: 'Service Soul',
+        type: 'multi',
+        items: [
+          { label: 'Service Soul', src: 'data/assets/logo/ServiceSoul.jpeg' },
+          { label: 'Reliability', src: 'data/assets/logo/ServiceSoul1.jpeg' },
+          { label: 'Convenience', src: 'data/assets/logo/ServiceSoul2.jpeg' },
+          { label: 'Comfort', src: 'data/assets/logo/ServiceSoul3.jpeg' },
+          { label: 'FairValue', src: 'data/assets/logo/ServiceSoul4.jpeg' },
+          { label: 'Unique', src: 'data/assets/logo/ServiceSoul5.jpeg' },
+          { label: 'Flexible', src: 'data/assets/logo/ServiceSoul6.jpeg' },
+          { label: 'Recognition', src: 'data/assets/logo/ServiceSoul7.jpeg' },
+        ]
+      },
+    ];
+
+    // Fungsi untuk menampilkan modal HR dengan dropdown
+    function showHRModal(el) {
+      // Efek klik modern
+      el.classList.add('active');
+      setTimeout(() => el.classList.remove('active'), 180);
+
+      const modal = document.createElement('div');
+      modal.style.position = 'fixed';
+      modal.style.top = 0;
+      modal.style.left = 0;
+      modal.style.width = '100vw';
+      modal.style.height = '100vh';
+      modal.style.background = '#fff';
+      modal.style.display = 'flex';
+      modal.style.alignItems = 'center';
+      modal.style.justifyContent = 'center';
+      modal.style.zIndex = 10000;
+      modal.innerHTML = `
+        <div style="background:#fff;padding:22px 22px 18px 22px;border-radius:16px;max-width:95vw;max-height:95vh;text-align:center;box-shadow:0 8px 32px rgba(30,147,116,0.18);">
+          <h3 style='margin-bottom:18px;color:#1e4d3a;'>Dokumen HR</h3>
+          <select id="hrImageSelect" style="padding:8px 16px;border-radius:8px;border:1px solid #1e9374;font-size:15px;outline:none;">
+            ${hrImages.map((img, i) => `<option value="${i}">${img.label}</option>`).join('')}
+          </select>
+          <div id="hrImageContainer" style="margin-top:18px;">
+            <img src="${hrImages[0].src}" alt="HR Image" style="max-width:80vw;max-height:60vh;border-radius:10px;box-shadow:0 2px 8px rgba(30,147,116,0.08);" />
+          </div>
+          <br>
+          <button onclick="this.closest('div').parentNode.remove()" style="padding:8px 22px;background:#1e9374;color:#fff;border:none;border-radius:8px;font-size:15px;cursor:pointer;">Tutup</button>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      // Dropdown event
+      modal.querySelector('#hrImageSelect').onchange = function() {
+        const idx = this.value;
+        const img = hrImages[idx];
+        if (img.type === 'multi') {
+          // Tampilkan slider untuk Service Soul
+          let current = 0;
+          function renderMulti(idx) {
+            const item = img.items[idx];
+            modal.querySelector('#hrImageContainer').innerHTML = `
+              <div style="display:flex;flex-direction:column;align-items:center;">
+                <div style="margin-bottom:10px;font-weight:600;color:#1e4d3a;">${item.label}</div>
+                <img src="${item.src}" alt="${item.label}" style="max-width:70vw;max-height:54vh;border-radius:10px;box-shadow:0 2px 8px rgba(30,147,116,0.08);cursor:zoom-in;" onclick="zoomHRImage('${item.src}')" />
+                <div style="margin-top:12px;display:flex;gap:12px;align-items:center;">
+                  <button id="prevSoul" style="padding:6px 16px;border-radius:8px;border:none;background:#1e9374;color:#fff;font-size:15px;cursor:pointer;" ${idx===0?'disabled':''}>&lt;</button>
+                  <span style="font-size:13px;color:#444;">${idx+1} / ${img.items.length}</span>
+                  <button id="nextSoul" style="padding:6px 16px;border-radius:8px;border:none;background:#1e9374;color:#fff;font-size:15px;cursor:pointer;" ${idx===img.items.length-1?'disabled':''}>&gt;</button>
+                </div>
+              </div>
+            `;
+            // Event prev/next
+            modal.querySelector('#prevSoul').onclick = function() { if(current>0){ current--; renderMulti(current); } };
+            modal.querySelector('#nextSoul').onclick = function() { if(current<img.items.length-1){ current++; renderMulti(current); } };
+            // Zoom event
+            modal.querySelector('img').onclick = function() { zoomHRImage(item.src); };
+          }
+          renderMulti(current);
+        } else {
+          modal.querySelector('#hrImageContainer').innerHTML = `<img src="${img.src}" alt="HR Image" style="max-width:80vw;max-height:60vh;border-radius:10px;box-shadow:0 2px 8px rgba(30,147,116,0.08);cursor:zoom-in;" onclick="zoomHRImage('${img.src}')" />`;
+          // Tambahkan event zoom pada gambar biasa
+          modal.querySelector('#hrImageContainer img').onclick = function() {
+            zoomHRImage(this.src);
+          };
+        }
+      };
+      // Tambahkan event zoom pada gambar pertama
+      modal.querySelector('#hrImageContainer img').onclick = function() {
+        zoomHRImage(this.src);
+      };
+    }
+
+    // Fungsi zoom gambar HR
+    function zoomHRImage(src) {
+      const overlay = document.createElement('div');
+      overlay.style.position = 'fixed';
+      overlay.style.top = 0;
+      overlay.style.left = 0;
+      overlay.style.width = '100vw';
+      overlay.style.height = '100vh';
+      overlay.style.background = 'rgba(0,0,0,0.85)';
+      overlay.style.display = 'flex';
+      overlay.style.alignItems = 'center';
+      overlay.style.justifyContent = 'center';
+      overlay.style.zIndex = 20000;
+      overlay.innerHTML = `
+        <div style="position:relative;">
+          <img src="${src}" alt="Zoom HR" style="max-width:92vw;max-height:88vh;border-radius:14px;box-shadow:0 4px 24px #0008;" />
+          <button onclick="this.closest('div').parentNode.remove()" style="position:absolute;top:-18px;right:-18px;padding:6px 16px;background:#f44336;color:#fff;border:none;border-radius:18px;font-size:18px;cursor:pointer;box-shadow:0 2px 8px #0005;">&times;</button>
+        </div>
+      `;
+      overlay.onclick = function(e) {
+        if (e.target === overlay) overlay.remove();
+      };
+      document.body.appendChild(overlay);
+    }
+
+    // Efek klik modern pada tombol HR
+    const style = document.createElement('style');
+    style.innerHTML = `
+      .hr-menu-item {
+        position: relative;
+        overflow: hidden;
+        transition: box-shadow 0.2s, background 0.2s, transform 0.1s;
+      }
+      .hr-menu-item.active {
+        box-shadow: inset 0 2px 8px #15775e55, 0 2px 4px #1e937433;
+        background: #15775e;
+        transform: scale(0.97);
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>

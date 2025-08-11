@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Form Pengajuan Cuti</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background: #f4f8fb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .form-container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      max-width: 500px;
+      width: 100%;
+    }
+    h2 {
+      margin-top: 0;
+      text-align: center;
+      color: #1e4d3a;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      background-color: #1e9374;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 20px;
+      width: 100%;
+    }
+    button:hover {
+      background-color: #15775e;
+    }
+    .status {
+      margin-top: 15px;
+      font-weight: bold;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Form Pengajuan Cuti</h2>
+    <form id="cutiForm">
+      <label>Nama:</label>
+      <input type="text" id="nama" required />
+
+      <label>Departemen:</label>
+      <input type="text" id="departemen" required />
+
+      <label>Posisi:</label>
+      <input type="text" id="position" required />
+
+      <label>Tanggal Mulai:</label>
+      <input type="date" id="start_date" required />
+
+      <label>Tanggal Akhir:</label>
+      <input type="date" id="end_date" required />
+
+      <label>Jenis Cuti:</label>
+      <select id="leave_type" required>
+        <option value="">Pilih jenis cuti</option>
+        <option value="Cuti Tahunan">Cuti Tahunan</option>
+        <option value="Cuti Sakit">Cuti Sakit</option>
+        <option value="Cuti Khusus">Cuti Khusus</option>
+      </select>
+
+      <label>Keterangan:</label>
+      <textarea id="remarks" rows="3" required></textarea>
+
+      <label>Jumlah Hari:</label>
+      <input type="number" id="length_days" readonly />
+
+      <button type="submit">Kirim Pengajuan</button>
+    </form>
+    <div class="status" id="status"></div>
+  </div>
+  <script src="cuti.js"></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dokumen HR</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #fff;
+      min-height: 100vh;
+    }
+    .container {
+      margin: 40px auto;
+      padding: 32px 18px 24px 18px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 8px 16px rgba(30,147,116,0.08);
+      max-width: 600px;
+      width: 95vw;
+      text-align: center;
+    }
+    h2 {
+      color: #1e4d3a;
+      margin-bottom: 18px;
+    }
+    .back-btn {
+      position: absolute;
+      left: 24px;
+      top: 24px;
+      background: #1e9374;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #1e937422;
+      transition: background 0.2s;
+    }
+    .back-btn:hover {
+      background: #15775e;
+    }
+    select {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #1e9374;
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 18px;
+      margin-top: 8px;
+    }
+    .slider-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .slider-label {
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: #1e4d3a;
+    }
+    .slider-img {
+      max-width: 95vw;
+      max-height: 75vh;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(30,147,116,0.13);
+      cursor: zoom-in;
+      background: #f7f7f7;
+    }
+    .slider-nav {
+      margin-top: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .slider-nav button {
+      padding: 6px 16px;
+      border-radius: 8px;
+      border: none;
+      background: #1e9374;
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .slider-nav button:disabled {
+      background: #b2dfdb;
+      cursor: not-allowed;
+    }
+    .slider-nav span {
+      font-size: 13px;
+      color: #444;
+    }
+    @media (max-width: 600px) {
+      .container {
+        margin: 10px;
+        padding: 18px 4px 16px 4px;
+      }
+      .slider-img {
+        max-width: 99vw;
+        max-height: 60vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="back-btn" onclick="window.location.href='home.html'">&larr; Kembali</button>
+  <div class="container">
+    <h2>Dokumen HR</h2>
+    <select id="hrImageSelect"></select>
+    <div id="hrImageContainer"></div>
+  </div>
+  <script>
+    // Daftar gambar HR
+    const hrImages = [
+      { label: 'Service Culture', src: 'data/assets/logo/ServiceCulture.jpeg' },
+      { label: '5S', src: 'data/assets/logo/5S.jpeg' },
+      { label: 'Our Values', src: 'data/assets/logo/OurValues.jpeg' },
+      {
+        label: 'Service Soul',
+        type: 'multi',
+        items: [
+          { label: 'Service Soul', src: 'data/assets/logo/ServiceSoul.jpeg' },
+          { label: 'Reliability', src: 'data/assets/logo/ServiceSoul1.jpeg' },
+          { label: 'Convenience', src: 'data/assets/logo/ServiceSoul2.jpeg' },
+          { label: 'Comfort', src: 'data/assets/logo/ServiceSoul3.jpeg' },
+          { label: 'FairValue', src: 'data/assets/logo/ServiceSoul4.jpeg' },
+          { label: 'Unique', src: 'data/assets/logo/ServiceSoul5.jpeg' },
+          { label: 'Flexible', src: 'data/assets/logo/ServiceSoul6.jpeg' },
+          { label: 'Recognition', src: 'data/assets/logo/ServiceSoul7.jpeg' },
+        ]
+      },
+    ];
+    const select = document.getElementById('hrImageSelect');
+    const container = document.getElementById('hrImageContainer');
+    // Populate dropdown
+    hrImages.forEach((img, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = img.label;
+      select.appendChild(opt);
+    });
+    // Render function
+    function renderHR(idx) {
+      const img = hrImages[idx];
+      if (img.type === 'multi') {
+        let current = 0;
+        function renderMulti(idx) {
+          const item = img.items[idx];
+          container.innerHTML = `
+            <div class="slider-container">
+              <div class="slider-label">${item.label}</div>
+              <img src="${item.src}" alt="${item.label}" class="slider-img" onclick="zoomHRImage('${item.src}')" />
+              <div class="slider-nav">
+                <button id="prevSoul" ${idx===0?'disabled':''}>&lt;</button>
+                <span>${idx+1} / ${img.items.length}</span>
+                <button id="nextSoul" ${idx===img.items.length-1?'disabled':''}>&gt;</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('prevSoul').onclick = function() { if(current>0){ current--; renderMulti(current); } };
+          document.getElementById('nextSoul').onclick = function() { if(current<img.items.length-1){ current++; renderMulti(current); } };
+          container.querySelector('img').onclick = function() { zoomHRImage(item.src); };
+        }
+        renderMulti(current);
+      } else {
+        container.innerHTML = `<img src="${img.src}" alt="HR Image" class="slider-img" onclick="zoomHRImage('${img.src}')" />`;
+        container.querySelector('img').onclick = function() { zoomHRImage(img.src); };
+      }
+    }
+    // Initial render
+    renderHR(0);
+    select.onchange = function() { renderHR(this.value); };
+    // Zoom overlay
+    window.zoomHRImage = function(src) {
+      const overlay = document.createElement('div');
+      overlay.style.position = 'fixed';
+      overlay.style.top = 0;
+      overlay.style.left = 0;
+      overlay.style.width = '100vw';
+      overlay.style.height = '100vh';
+      overlay.style.background = 'rgba(0,0,0,0.85)';
+      overlay.style.display = 'flex';
+      overlay.style.alignItems = 'center';
+      overlay.style.justifyContent = 'center';
+      overlay.style.zIndex = 20000;
+      overlay.innerHTML = `
+        <div style="position:relative;">
+          <img src="${src}" alt="Zoom HR" style="max-width:92vw;max-height:88vh;border-radius:14px;box-shadow:0 4px 24px #0008;" />
+          <button onclick="this.closest('div').parentNode.remove()" style="position:absolute;top:-18px;right:-18px;padding:6px 16px;background:#f44336;color:#fff;border:none;border-radius:18px;font-size:18px;cursor:pointer;box-shadow:0 2px 8px #0005;">&times;</button>
+        </div>
+      `;
+      overlay.onclick = function(e) { if (e.target === overlay) overlay.remove(); };
+      document.body.appendChild(overlay);
+    }
+  </script>
+</body>
+</html>

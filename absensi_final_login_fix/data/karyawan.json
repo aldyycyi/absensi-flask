@@ -1,0 +1,20 @@
+[
+    {
+        "id": "emp_sample_001",
+        "nama": "Admin PHM Hotel",
+        "departemen": "IT",
+        "email": "admin@phmhotel.com",
+        "pin": "123456",
+        "pin_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+        "created_at": "2024-01-01 12:00:00"
+    },
+    {
+        "id": "emp_sample_002", 
+        "nama": "John Doe",
+        "departemen": "Front Office",
+        "email": "john@phmhotel.com",
+        "pin": "111111",
+        "pin_hash": "c96c6d5be8d08a12e7b5cdc1b207fa6b2430974c86803d8891675e76fd992c20",
+        "created_at": "2024-01-01 12:00:00"
+    }
+]

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Form Pengajuan Cuti</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f7f8;
+      padding: 30px;
+    }
+    .form-container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      background-color: #28a745;
+      border: none;
+      color: white;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #218838;
+    }
+  </style>
+</head>
+<body>
+
+<div class="form-container">
+  <h2>Form Pengajuan Cuti</h2>
+  <form id="cutiForm" autocomplete="off">
+    <label for="nama">Nama</label>
+    <input type="text" name="nama" id="nama" required readonly />
+
+    <label for="departemen">Departemen</label>
+    <input type="text" name="departemen" id="departemen" required readonly />
+
+    <label for="position">Position</label>
+    <input type="text" name="position" id="position" required />
+
+    <label for="start_date">Start Date</label>
+    <input type="date" name="start_date" required />
+
+    <label for="end_date">End Date</label>
+    <input type="date" name="end_date" required />
+
+    <label for="lengthDays">Length Days</label>
+    <input type="number" name="lengthDays" readonly id="lengthDays" />
+
+    <label for="leave_type">Leave Type</label>
+    <select name="leave_type" required>
+      <option value="">-- Pilih --</option>
+      <option value="Annual leave">Annual leave</option>
+      <option value="PH/DP/EO">PH/DP/EO</option>
+      <option value="Unpaid leave">Unpaid leave</option>
+      <option value="Other (specify)">Other (specify)</option>
+    </select>
+
+    <label for="remarks">Remarks</label>
+    <textarea name="remarks" rows="4" required></textarea>
+
+    <button type="submit">Kirim Pengajuan</button>
+  </form>
+  <div id="cutiNotif" style="text-align:center;margin-top:10px;min-height:22px;font-size:15px;"></div>
+  <button onclick="window.location.href='home.html'" style="margin-top:18px;width:100%;padding:11px;background:#ccc;color:#222;border:none;border-radius:5px;font-size:15px;cursor:pointer;">← Kembali ke Home</button>
+</div>
+
+<script>
+  const startInput = document.querySelector('input[name="start_date"]');
+  const endInput = document.querySelector('input[name="end_date"]');
+  const lengthDays = document.getElementById("lengthDays");
+
+  function updateLength() {
+    const start = new Date(startInput.value);
+    const end = new Date(endInput.value);
+    if (start && end && end >= start) {
+      const diff = Math.floor((end - start) / (1000 * 60 * 60 * 24)) + 1;
+      lengthDays.value = diff;
+    } else {
+      lengthDays.value = '';
+    }
+  }
+
+  startInput.addEventListener("change", updateLength);
+  endInput.addEventListener("change", updateLength);
+// Auto isi nama, departemen, position dari localStorage
+const nama = localStorage.getItem("namaKaryawan") || "";
+const departemen = localStorage.getItem("departemen") || "";
+const position = localStorage.getItem("position") || "";
+document.getElementById("nama").value = nama;
+document.getElementById("departemen").value = departemen;
+document.getElementById("position").value = position;
+
+// Submit via AJAX ke backend Flask
+const cutiForm = document.getElementById('cutiForm');
+const cutiNotif = document.getElementById('cutiNotif');
+if (cutiForm) {
+  cutiForm.onsubmit = function(e) {
+    e.preventDefault();
+    cutiNotif.textContent = '';
+    const btn = cutiForm.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = 'Mengirim...';
+    const data = {
+      nama: document.getElementById('nama').value,
+      departemen: document.getElementById('departemen').value,
+      position: document.getElementById('position').value,
+      start_date: cutiForm.start_date.value,
+      end_date: cutiForm.end_date.value,
+      lengthDays: cutiForm.lengthDays.value,
+      leave_type: cutiForm.leave_type.value,
+      remarks: cutiForm.remarks.value
+    };
+    fetch('https://[DOMAIN-ANDA]/api/pengajuan_cuti', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(result => {
+      if (result.status === 'success') {
+        cutiNotif.style.color = 'green';
+        cutiNotif.textContent = 'Pengajuan cuti berhasil dikirim, silakan tunggu persetujuan admin.';
+        cutiForm.reset();
+        document.getElementById("nama").value = nama;
+        document.getElementById("departemen").value = departemen;
+        document.getElementById("position").value = position;
+      } else {
+        cutiNotif.style.color = 'red';
+        cutiNotif.textContent = 'Gagal mengirim pengajuan: ' + (result.message || 'Unknown error');
+      }
+    })
+    .catch(() => {
+      cutiNotif.style.color = 'red';
+      cutiNotif.textContent = 'Gagal menghubungi server.';
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.textContent = 'Kirim Pengajuan';
+    });
+  };
+}
+</script>
+
+</body>
+</html>

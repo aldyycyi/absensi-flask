@@ -1,0 +1,41 @@
+// Hanya tampilkan jika parameter URL tertentu ada
+if (window.location.search.includes('debug=secret123')) {
+  const debugDiv = document.createElement('div');
+  debugDiv.style.position = 'fixed';
+  debugDiv.style.bottom = '0';
+  debugDiv.style.right = '0';
+  debugDiv.style.background = 'white';
+  debugDiv.style.padding = '10px';
+  debugDiv.style.border = '1px solid red';
+  debugDiv.style.zIndex = '9999';
+  
+  debugDiv.innerHTML = `
+    <h3>Debug Mode</h3>
+    <input type="text" id="debugPin" placeholder="Masukkan PIN 4 digit" pattern="[0-9]{4}" maxlength="4">
+    <button onclick="debugHash()">Check Hash</button>
+    <div id="debugResult"></div>
+  `;
+  
+  document.body.appendChild(debugDiv);
+  
+  window.debugHash = async function() {
+    const pin = document.getElementById('debugPin').value;
+    const SALT = "phm_hotel_secure_salt_1CoqqUd4DzKk3A-Macgz2JGrNHfCNRcQET-ywwauQccs";
+    
+    try {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(pin + SALT);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      
+      document.getElementById('debugResult').innerHTML = `
+        <p>Hash untuk PIN ${pin}:</p>
+        <code>${hashHex}</code>
+        <p>Pastikan ini sama dengan di spreadsheet</p>
+      `;
+    } catch (error) {
+      document.getElementById('debugResult').innerHTML = 'Error generating hash';
+    }
+  }
+}

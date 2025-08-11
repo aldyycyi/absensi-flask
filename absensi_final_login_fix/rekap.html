@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekap Cuti</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0fdf4;
+      margin: 0;
+      padding: 30px;
+    }
+    h2 {
+      color: #1e4d3a;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    table {
+      width: 120%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+      background: white;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 14px;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+    }
+    th {
+      background-color: #1e9374;
+      color: white;
+    }
+    .back {
+      display: block;
+      width: fit-content;
+      margin: auto;
+      padding: 10px 20px;
+      background: #ccc;
+      border: none;
+      border-radius: 8px;
+      text-decoration: none;
+      color: black;
+      text-align: center;
+    }
+    .back:hover {
+      background: #bbb;
+    }
+    #errorMsg {
+      color: red;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h2>📋 Rekap Cuti Karyawan</h2>
+  <div id="tabel-container"></div>
+  <p id="errorMsg"></p>
+  <a class="back" href="home.html">← Kembali ke Beranda</a>
+
+  <script>
+    const namaLogin = localStorage.getItem("namaKaryawan") || "-";
+    const departemenLogin = localStorage.getItem("departemen") || "-";
+    // Tampilkan info karyawan login di atas tabel
+    const infoDiv = document.createElement('div');
+    infoDiv.style.textAlign = 'center';
+    infoDiv.style.marginBottom = '18px';
+    infoDiv.innerHTML = `<b>Login sebagai:</b> ${namaLogin} <br><small>${departemenLogin}</small>`;
+    document.body.insertBefore(infoDiv, document.getElementById('tabel-container'));
+
+    // Jika HRD (Ardian Pratama), ambil semua data, jika bukan, filter by nama
+    let fetchBody = {};
+    if (namaLogin === "Ardian Pratama") {
+      fetchBody = { all: true };
+    } else {
+      if (!namaLogin || namaLogin === "-") {
+        document.getElementById("errorMsg").textContent = "Nama tidak ditemukan. Silakan login ulang atau hubungi admin.";
+        throw new Error("Nama tidak valid");
+      }
+      fetchBody = { nama: namaLogin };
+    }
+
+    fetch("https://[DOMAIN-ANDA]/api/rekap_cuti", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(fetchBody)
+    })
+      .then(res => res.json())
+      .then(result => {
+        if (result.status !== 'success' || !result.data || result.data.length === 0) {
+          if (namaLogin === "Ardian Pratama") {
+            document.getElementById("errorMsg").textContent = `Tidak ada data rekap cuti ditemukan.`;
+          } else {
+            document.getElementById("errorMsg").textContent = `Data untuk ${namaLogin} (${departemenLogin}) tidak ditemukan.`;
+          }
+          return;
+        }
+        let data = result.data;
+        let html = `
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama</th>
+                <th>Departemen</th>
+                <th>Position</th>
+                <th>AL</th>
+                <th>Diambil</th>
+                <th>Sisa</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.map(row => `
+                <tr>
+                  <td>${row.no}</td>
+                  <td>${row.name}</td>
+                  <td>${row.departemen}</td>
+                  <td>${row.position}</td>
+                  <td>${row.AL}</td>
+                  <td>${row.taken}</td>
+                  <td>${row.balance}</td>
+                  <td>${row.remarks || '-'}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+        document.getElementById("tabel-container").innerHTML = html;
+      })
+      .catch(() => {
+        document.getElementById("errorMsg").textContent = "❌ Gagal mengambil data. Periksa koneksi atau server.";
+      });
+  </script>
+</body>
+</html>

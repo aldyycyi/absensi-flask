@@ -1,0 +1,1 @@
+console.log("App started. Tombol siap dikembangkan nanti.");

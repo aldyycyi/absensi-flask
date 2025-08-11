@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Karyawan</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+        url('https://phm-hotels.com/static/uploads/images/media-b06c8296-d850-49f7-9974-8bab17b4784e.jpeg') center/cover no-repeat fixed;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .login-box {
+      background: rgba(255, 255, 255, 0.96);
+      padding: 2rem;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    h2 {
+      color: #002D74;
+      margin-bottom: 1.5rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 1rem;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #0069d9;
+    }
+
+    .error {
+      color: red;
+      margin-top: 1rem;
+      min-height: 20px;
+    }
+
+    .success {
+      color: green;
+      margin-top: 1rem;
+      min-height: 20px;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+      margin-left: 10px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <script>
+    // Blokir klik kanan
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+    });
+    // Blokir shortcut DevTools
+    document.addEventListener('keydown', function(e) {
+      // F12
+      if (e.keyCode === 123) {
+        e.preventDefault();
+      }
+      // Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+      if ((e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) || (e.ctrlKey && e.key === 'u')) {
+        e.preventDefault();
+      }
+    });
+    // Deteksi DevTools terbuka (basic)
+    let devtoolsOpen = false;
+    const threshold = 160;
+    setInterval(function() {
+      const widthThreshold = window.outerWidth - window.innerWidth > threshold;
+      const heightThreshold = window.outerHeight - window.innerHeight > threshold;
+      if (widthThreshold || heightThreshold) {
+        if (!devtoolsOpen) {
+          devtoolsOpen = true;
+          document.body.innerHTML = '<h1 style="color:red;text-align:center;margin-top:20vh;">Akses tidak diizinkan!</h1>';
+        }
+      } else {
+        devtoolsOpen = false;
+      }
+    }, 500);
+  </script>
+  <div class="login-box">
+    <h2>🔒 Login Karyawan</h2>
+    <form id="loginForm">
+      <input type="password" id="pinInput" placeholder="Masukkan PIN 4 digit" required autocomplete="off" inputmode="numeric"
+        pattern="[0-9]{4}" maxlength="4">
+      <button type="submit" id="loginBtn">
+        <span id="btnText">Masuk</span>
+        <span id="btnSpinner" class="loading" style="display:none;"></span>
+      </button>
+      <p class="error" id="errorMsg"></p>
+      <p class="success" id="successMsg"></p>
+    </form>
+  </div>
+  <!-- JavaScript API -->
+  <script src="js-api.js"></script>
+
+  <script>
+    // Login system menggunakan JavaScript API
+    class SimpleLogin {
+      constructor() {
+        this.api = new LocalAPI();
+        this.init();
+      }
+
+      init() {
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          this.handleLogin();
+        });
+      }
+
+      async handleLogin() {
+        const pinInput = document.getElementById('pinInput');
+        const pin = pinInput.value;
+        const button = document.getElementById('loginBtn');
+        const btnText = document.getElementById('btnText');
+        const spinner = document.getElementById('btnSpinner');
+        const errorMsg = document.getElementById('errorMsg');
+        const successMsg = document.getElementById('successMsg');
+
+        // Reset pesan
+        errorMsg.textContent = '';
+        successMsg.textContent = '';
+
+        // Validasi PIN
+        if (!pin || !/^\d{4}$/.test(pin)) {
+          errorMsg.textContent = 'PIN harus 4 digit angka';
+          return;
+        }
+
+        // Tampilkan loading
+        button.disabled = true;
+        btnText.style.display = 'none';
+        spinner.style.display = 'inline-block';
+
+        try {
+          const result = await this.api.login(pin);
+
+          if (result.status === 'success') {
+            // Simpan data ke localStorage
+            localStorage.setItem('namaKaryawan', result.employee.name);
+            localStorage.setItem('departemen', result.employee.departemen || '');
+            localStorage.setItem('email', result.employee.email || '');
+
+            successMsg.textContent = 'Login berhasil! Mengalihkan...';
+
+            setTimeout(() => {
+              window.location.href = 'home.html';
+            }, 800);
+
+          } else {
+            errorMsg.textContent = result.message || 'PIN tidak valid';
+          }
+
+        } catch (error) {
+          console.error('Login error:', error);
+          errorMsg.textContent = 'Error saat login: ' + error.message;
+        } finally {
+          // Reset UI
+          button.disabled = false;
+          btnText.style.display = 'inline-block';
+          spinner.style.display = 'none';
+          pinInput.value = '';
+        }
+      }
+    }
+
+    // Initialize login system
+    document.addEventListener('DOMContentLoaded', () => {
+      new SimpleLogin();
+    });
+
+    // Reset form saat halaman dimuat
+    window.addEventListener('pageshow', () => {
+      document.getElementById('loginForm').reset();
+    });
+  </script>
+</body>
+
+</html>

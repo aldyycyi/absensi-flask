@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Form Absensi Kehadiran & Kepulangan</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f7f8;
+      padding: 30px;
+    }
+    .form-container {
+      max-width: 420px;
+      margin: auto;
+      background: white;
+      padding: 30px 28px 22px 28px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 18px;
+      color: #1e4d3a;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 500;
+    }
+    input[readonly], input[disabled] {
+      background: #f0f0f0;
+      color: #888;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+    .absen-toggle-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+      justify-content: center;
+    }
+    .absen-toggle {
+      flex:1;
+      padding: 10px 0;
+      border: 2px solid #1e9374;
+      background: #fff;
+      color: #1e9374;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border 0.2s;
+    }
+    .absen-toggle.active, .absen-toggle:active {
+      background: #1e9374;
+      color: #fff;
+      border: 2px solid #1e9374;
+    }
+    button[type="submit"] {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      background-color: #28a745;
+      border: none;
+      color: white;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      position: relative;
+    }
+    button[type="submit"]:disabled {
+      background: #b7e0c3;
+      color: #fff;
+      cursor: not-allowed;
+    }
+    .loading-spinner {
+      display: none;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%,-50%);
+    }
+    .notif {
+      text-align: center;
+      margin-top: 14px;
+      min-height: 22px;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+<div class="form-container">
+  <h2>Absensi Kehadiran & Kepulangan</h2>
+  <form id="absenForm" autocomplete="off">
+    <label>Nama</label>
+    <input type="text" id="nama" readonly />
+    <label>Departemen</label>
+    <input type="text" id="departemen" readonly />
+    <label>Email</label>
+    <input type="text" id="email" readonly />
+    <label>Status</label>
+    <div class="absen-toggle-group">
+      <button type="button" id="btnMasuk" class="absen-toggle active" onclick="setStatusAbsen('Masuk')">Masuk</button>
+      <button type="button" id="btnKeluar" class="absen-toggle" onclick="setStatusAbsen('Keluar')">Keluar</button>
+    </div>
+    <input type="hidden" id="status" value="Masuk" />
+    <button type="submit" id="btnKirim">
+      <span id="btnKirimText">Kirim Absensi</span>
+      <span class="loading-spinner" id="btnKirimLoading">
+        <svg width="22" height="22" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="31.415, 31.415" transform="rotate(72.0001 25 25)"><animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite"/></circle></svg>
+      </span>
+    </button>
+    <div class="notif" id="absenNotif"></div>
+  </form>
+  <button onclick="window.location.href='home.html'" style="margin-top:18px;width:100%;padding:11px;background:#ccc;color:#222;border:none;border-radius:5px;font-size:15px;cursor:pointer;">← Kembali ke Home</button>
+</div>
+<script>
+const nama = localStorage.getItem("namaKaryawan") || "-";
+const departemen = localStorage.getItem("departemen") || "-";
+const email = localStorage.getItem("email") || "-";
+document.getElementById("nama").value = nama;
+document.getElementById("departemen").value = departemen;
+document.getElementById("email").value = email;
+let statusAbsen = "Masuk";
+function setStatusAbsen(status) {
+  statusAbsen = status;
+  document.getElementById('status').value = status;
+  document.getElementById('btnMasuk').classList.toggle('active', status === 'Masuk');
+  document.getElementById('btnKeluar').classList.toggle('active', status === 'Keluar');
+  document.getElementById('absenNotif').textContent = '';
+}
+setStatusAbsen('Masuk');
+document.getElementById('absenForm').onsubmit = function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnKirim');
+  const btnText = document.getElementById('btnKirimText');
+  const btnLoading = document.getElementById('btnKirimLoading');
+  const notif = document.getElementById('absenNotif');
+  notif.textContent = '';
+  btn.disabled = true;
+  btnText.style.display = 'none';
+  btnLoading.style.display = 'inline-block';
+  // Koordinat hotel (Hotel Anda)
+  const hotelLat = -6.607678; // latitude hotel
+  const hotelLng = 106.802231; // longitude hotel
+  const allowedRadius = 100; // meter
+
+  notif.style.color = '#444';
+  notif.textContent = 'Memeriksa lokasi...';
+
+  if (!navigator.geolocation) {
+    notif.style.color = 'red';
+    notif.textContent = 'Browser tidak mendukung geolokasi.';
+    btn.disabled = false;
+    btnText.style.display = 'inline';
+    btnLoading.style.display = 'none';
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    const userLat = pos.coords.latitude;
+    const userLng = pos.coords.longitude;
+    // Hitung jarak ke hotel (haversine formula)
+    function getDistanceFromLatLonInMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000; // Radius bumi dalam meter
+      const dLat = (lat2-lat1) * Math.PI/180;
+      const dLon = (lon2-lon1) * Math.PI/180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c;
+    }
+    const distance = getDistanceFromLatLonInMeters(userLat, userLng, hotelLat, hotelLng);
+    if (distance > allowedRadius) {
+      notif.style.color = 'red';
+      notif.textContent = 'Absensi hanya bisa dilakukan di area hotel!';
+      alert('Absensi hanya bisa dilakukan di area hotel!');
+      btn.disabled = false;
+      btnText.style.display = 'inline';
+      btnLoading.style.display = 'none';
+      return;
+    }
+    // Jika dalam radius, kirim absensi
+    fetch('https://[DOMAIN-ANDA]/api/absen', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nama: nama,
+        departemen: departemen,
+        email: email,
+        status: statusAbsen,
+        waktu: formatWaktu(new Date())
+      })
+    })
+    .then(res => res.json())
+    .then(result => {
+      if (result.status === 'success') {
+        notif.style.color = 'green';
+        notif.textContent = 'Absensi berhasil!';
+      } else {
+        notif.style.color = 'red';
+        notif.textContent = 'Gagal absen: ' + (result.message || 'Unknown error');
+      }
+    })
+    .catch(() => {
+      notif.style.color = 'red';
+      notif.textContent = 'Gagal menghubungi server.';
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btnText.style.display = 'inline';
+      btnLoading.style.display = 'none';
+    });
+  }, function(err) {
+    notif.style.color = 'red';
+    notif.textContent = 'Gagal mendapatkan lokasi: ' + err.message;
+    btn.disabled = false;
+    btnText.style.display = 'inline';
+    btnLoading.style.display = 'none';
+  });
+};
+// Format waktu: 15/7/2025, 17.51.22
+function formatWaktu(date) {
+  const d = date;
+  const tgl = d.getDate();
+  const bln = d.getMonth() + 1;
+  const thn = d.getFullYear();
+  const jam = d.getHours();
+  const menit = d.getMinutes();
+  const detik = d.getSeconds();
+  return `${tgl}/${bln}/${thn}, ${jam.toString().padStart(2, '0')}.${menit.toString().padStart(2, '0')}.${detik.toString().padStart(2, '0')}`;
+}
+</script>
+</body>
+</html>
